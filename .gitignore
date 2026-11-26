@@ -1,0 +1,11 @@
+# Local key storage (never commit real keys)
+keys/*
+!keys/.gitkeep
+
+# Environment
+.env
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
