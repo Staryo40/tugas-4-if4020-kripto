@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fhe-online-store"
+version = "0.1.0"
+description = "CKKS-backed online-store client and Flask server"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "Flask==3.1.3",
+    "numpy==2.5.5",
+    "Pyfhel==3.5.0",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest==9.2.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+addopts = "-ra"

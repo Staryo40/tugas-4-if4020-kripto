@@ -1,0 +1,8 @@
+{
+  "name": "balanced",
+  "scheme": "CKKS",
+  "poly_modulus_degree": 8192,
+  "qi_sizes": [60, 40, 40, 60],
+  "scale_bits": 40,
+  "security_bits": 128
+}

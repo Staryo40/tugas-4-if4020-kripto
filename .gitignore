@@ -3,9 +3,18 @@ keys/*
 !keys/.gitkeep
 
 # Environment
+env/*
+.venv/
 .env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
 
 # Databases
 *.db
 *.sqlite
 *.sqlite3
+
+# Personal Notes and Reminder
+notes/*
