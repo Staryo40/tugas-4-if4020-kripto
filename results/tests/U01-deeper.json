@@ -1,0 +1,29 @@
+{
+  "id": "U01-deeper",
+  "recorded_at": "2026-12-04T20:55:20.586994+00:00",
+  "input": {
+    "user_id": "alice",
+    "profile": "deeper",
+    "initial_balance": 0
+  },
+  "steps": [
+    "Generate sk, pk and rk on the client",
+    "Encrypt 0 and call Activate",
+    "Call CheckBalance and decrypt on the client"
+  ],
+  "expected": "|balance| <= 0.25",
+  "actual": {
+    "activation_raw": 1.7567736610091369e-09,
+    "check_balance_raw": 1.7567736610091369e-09,
+    "activate_request": {
+      "user_id": "alice",
+      "profile_name": "deeper",
+      "format_version": 1,
+      "context_b64": "gAAAAAUAAAAAAAAAPAAAACgA...+DBQcKfCpvryzskBRmDwBYg= (172 chars)",
+      "public_key_b64": "XqEQBAECAABjEBEAAAAAACi1...1wx+IhOW9T+iCSgRI/ZLQggH (1491076 chars)",
+      "relin_key_b64": "XqEQBAECAADEUUQAAAAAACi1...1A0kgajlwCHMCd1VvqEuJikG (5969840 chars)",
+      "initial_balance_ct_b64": "XqEQBAEAAABxABAAAAAAAJvA...AAAPvcmXXQAAADWB3UU2AAAA (1398252 chars)"
+    }
+  },
+  "passed": true
+}

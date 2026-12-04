@@ -1,0 +1,31 @@
+{
+  "id": "U03",
+  "recorded_at": "2026-12-04T20:55:21.674110+00:00",
+  "input": {
+    "alice": {
+      "topup": 50000,
+      "purchase": "product-2 x3 percent-20"
+    },
+    "bob": {
+      "topup": 1234.5
+    }
+  },
+  "steps": [
+    "Generate separate keys for alice and bob and activate both",
+    "Top up both accounts and buy on alice only",
+    "Check both balances and bob's history",
+    "Decrypt alice's balance ciphertext with bob's secret key"
+  ],
+  "expected": {
+    "alice": 33200.0,
+    "bob": 1234.5,
+    "bob_history": 0,
+    "cross_decrypt": "not close to alice's balance"
+  },
+  "actual": {
+    "alice_raw": 33199.986483644054,
+    "bob_raw": 1234.49999999792,
+    "bob_history": 0,
+    "cross_decrypt_raw": 8038823.766529397
+  }
+}

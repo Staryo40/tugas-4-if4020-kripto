@@ -1,0 +1,29 @@
+{
+  "id": "U01-balanced",
+  "recorded_at": "2026-12-04T20:55:20.023556+00:00",
+  "input": {
+    "user_id": "alice",
+    "profile": "balanced",
+    "initial_balance": 0
+  },
+  "steps": [
+    "Generate sk, pk and rk on the client",
+    "Encrypt 0 and call Activate",
+    "Call CheckBalance and decrypt on the client"
+  ],
+  "expected": "|balance| <= 0.25",
+  "actual": {
+    "activation_raw": 1.8635231051931478e-11,
+    "check_balance_raw": 1.8635231051931478e-11,
+    "activate_request": {
+      "user_id": "alice",
+      "profile_name": "balanced",
+      "format_version": 1,
+      "context_b64": "gAAAAAQAAAAAAAAAPAAAACgA...+MTOGk9Fk52TA4zA4AsQAQ== (164 chars)",
+      "public_key_b64": "XqEQBAECAADVFAcAAAAAACi1...gAB349J7SeFsBXmEbzGUkV8B (618780 chars)",
+      "relin_key_b64": "XqEQBAECAADXRxUAAAAAACi1...XknZuire9Q8r5PU9E6J1Cg== (1859532 chars)",
+      "initial_balance_ct_b64": "XqEQBAEAAABxAAYAAAAAAA+L...ABK6er3WAAAAW9kWG1gAAAA= (524440 chars)"
+    }
+  },
+  "passed": true
+}

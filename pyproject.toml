@@ -22,5 +22,5 @@ test = [
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests/unit"]
+testpaths = ["tests/unit", "tests/functional"]
 addopts = "-ra"
