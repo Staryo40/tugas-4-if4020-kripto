@@ -92,6 +92,7 @@ class ActivateRequest:
 class ActivateResponse:
     user_id: str
     status: str
+    balance_ct_b64: str
 
 
 @dataclass(frozen=True, slots=True)

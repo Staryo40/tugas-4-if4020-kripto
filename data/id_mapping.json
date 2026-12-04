@@ -1,0 +1,13 @@
+{
+  "format_version": 1,
+  "products": {
+    "product-1": 1,
+    "product-2": 2
+  },
+  "discount_codes": {
+    "none": 0,
+    "percent-20": 1,
+    "fixed-250": 2,
+    "both-10-500": 3
+  }
+}

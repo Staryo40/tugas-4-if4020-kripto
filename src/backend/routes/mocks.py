@@ -3,8 +3,14 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
 from Pyfhel import PyCtxt
-from shared.crypto import CkksEngine
-from .dependencies import AccountNotFoundError, CatalogEntry, CatalogNotFoundError
+from shared.crypto import CkksEngine, PublicArtifacts
+from .dependencies import (
+    AccountExistsError,
+    AccountNotFoundError,
+    CatalogEntry,
+    CatalogNotFoundError,
+    StoredTransaction,
+)
 
 
 @dataclass(slots=True)
@@ -17,6 +23,16 @@ class MockKeyStore:
             return self.engines[user_id]
         except KeyError as exc:
             raise AccountNotFoundError(user_id) from exc
+
+    def save(self, user_id: str, artifacts: PublicArtifacts) -> CkksEngine:
+        if user_id in self.engines:
+            raise AccountExistsError(user_id)
+        engine = CkksEngine.from_public_artifacts(artifacts)
+        self.engines[user_id] = engine
+        return engine
+
+    def delete(self, user_id: str) -> None:
+        self.engines.pop(user_id, None)
 
 
 class MockCatalog:
@@ -42,6 +58,22 @@ class MockStorage:
     balances: dict[str, PyCtxt]
     history: list[dict[str, object]] = field(default_factory=list)
 
+    def create_account(self, user_id: str, balance: PyCtxt) -> None:
+        if user_id in self.balances:
+            raise AccountExistsError(user_id)
+        self.balances[user_id] = balance
+
+    def list_transactions(self, user_id: str) -> list[StoredTransaction]:
+        if user_id not in self.balances:
+            raise AccountNotFoundError(user_id)
+        return [
+            StoredTransaction(
+                str(entry["transaction_id"]), entry["metadata"], entry["bill"]
+            )
+            for entry in self.history
+            if entry["user_id"] == user_id
+        ]
+
     def load_balance(self, user_id: str) -> PyCtxt:
         # TODO: masih mock
         try:
@@ -65,7 +97,7 @@ class MockStorage:
         # TODO: masih mock
         if user_id not in self.balances:
             raise AccountNotFoundError(user_id)
-        transaction_id = "mock-transaction-001"
+        transaction_id = f"mock-transaction-{len(self.history) + 1:03d}"
         self.balances[user_id] = balance
         self.history.append(
             {
