@@ -168,7 +168,26 @@ class CkksEngine:
         return encode_base64(ciphertext.to_bytes())
 
     def deserialize_ciphertext(self, ciphertext_b64: str) -> PyCtxt:
-        return PyCtxt(pyfhel=self._he, bytestring=decode_base64(ciphertext_b64))
+        ciphertext = PyCtxt(pyfhel=self._he, bytestring=decode_base64(ciphertext_b64))
+        ciphertext.mod_level = self._actual_mod_level(ciphertext)
+        return ciphertext
+
+    def _actual_mod_level(self, ciphertext: PyCtxt) -> int:
+        # Pyfhel resets mod_level to 0 on load; SEAL still knows the real level,
+        # so count how many switches a copy can still take before the chain ends.
+        probe = ciphertext.copy()
+        remaining = 0
+        while remaining <= self.max_mod_level:
+            try:
+                self._he.mod_switch_to_next(probe)
+            except (RuntimeError, ValueError):
+                break
+            remaining += 1
+        return self.max_mod_level - remaining
+
+    @property
+    def max_mod_level(self) -> int:
+        return len(self.profile.qi_sizes) - 2
 
     def align(self, left: PyCtxt, right: PyCtxt) -> tuple[PyCtxt, PyCtxt]:
         aligned_left, aligned_right = self._he.align_mod_n_scale(
