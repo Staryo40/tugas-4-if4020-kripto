@@ -6,9 +6,9 @@ import os
 from pathlib import Path
 
 from backend.app import create_app
+from backend.catalog import FileCatalog
 from backend.keystore import FileKeyStore
 from backend.routes.dependencies import BackendDependencies
-from backend.routes.mocks import MockCatalog
 from backend.storage import SqliteStorage
 
 
@@ -16,8 +16,7 @@ def build_dependencies(data_dir: Path) -> BackendDependencies:
     keystore = FileKeyStore(data_dir / "keys")
     return BackendDependencies(
         keystore=keystore,
-        # TODO: replace with the catalog loaded from data/
-        catalog=MockCatalog(),
+        catalog=FileCatalog(Path(__file__).resolve().parents[2] / "data" / "catalog.json"),
         storage=SqliteStorage(data_dir / "store.db", keystore),
     )
 

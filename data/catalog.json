@@ -1,0 +1,39 @@
+{
+  "products": {
+    "product-1": 12500,
+    "product-2": 7000,
+    "beras-pandan-wangi": 82500,
+    "minyak-goreng": 19500,
+    "gula-pasir": 17800,
+    "telur-ayam": 22500,
+    "mi-goreng": 16500,
+    "kecap-manis": 18900,
+    "sambal-bawang": 24500,
+    "tempe": 8500,
+    "pisang-ambon": 23000,
+    "mangga-harum-manis": 32000,
+    "bayam-hijau": 4500,
+    "tomat-merah": 9500,
+    "kopi-gayo": 58000,
+    "susu-uht": 21500,
+    "keripik-tempe": 16000,
+    "kacang-panggang": 19500,
+    "sabun-cuci-piring": 14500,
+    "detergen-cair": 23800,
+    "tisu-wajah": 15500,
+    "pasta-gigi": 16800,
+    "sampo": 26900,
+    "buku-tulis": 6500,
+    "pulpen-gel": 12000,
+    "kertas-a4": 58500,
+    "botol-minum": 89000,
+    "kabel-usb-c": 39000,
+    "lampu-led": 27500,
+    "baterai-aa": 28500
+  },
+  "discounts": {
+    "percent-20": { "percent_discount": 0.2, "fixed_discount": 0 },
+    "fixed-250": { "percent_discount": 0, "fixed_discount": 250 },
+    "both-10-500": { "percent_discount": 0.1, "fixed_discount": 500 }
+  }
+}

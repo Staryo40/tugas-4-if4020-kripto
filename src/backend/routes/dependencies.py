@@ -2,14 +2,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Protocol
 from Pyfhel import PyCtxt
+from backend.catalog import CatalogEntry, CatalogNotFoundError
 from shared.crypto import CkksEngine, PublicArtifacts
 
 
 class AccountNotFoundError(LookupError):
-    pass
-
-
-class CatalogNotFoundError(LookupError):
     pass
 
 
@@ -22,13 +19,6 @@ class StoredTransaction:
     transaction_id: str
     metadata: PyCtxt
     bill: PyCtxt
-
-
-@dataclass(frozen=True, slots=True)
-class CatalogEntry:
-    unit_price: float
-    percent_discount: float
-    fixed_discount: float
 
 
 class KeyStore(Protocol):
