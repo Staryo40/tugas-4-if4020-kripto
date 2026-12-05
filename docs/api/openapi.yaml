@@ -1,0 +1,398 @@
+openapi: 3.0.3
+info:
+  title: FHE Online Store API
+  version: "1.0"
+  description: |
+    REST API of an online store whose balances and transactions stay encrypted with the
+    CKKS homomorphic encryption scheme (Pyfhel 3.5.0, Microsoft SEAL backend).
+
+    ## Trust model
+    - **The client** generates the CKKS key pair and keeps the **secret key**. It encrypts
+      amounts and quantities and decrypts every result.
+    - **The server** receives only the CKKS parameters, the **public key** and the
+      **relinearization key**. It stores encrypted balances and history, and computes on
+      ciphertexts. It cannot decrypt anything.
+
+    ## Open and sensitive data
+    | Data | Form on the wire |
+    | --- | --- |
+    | User ID, product ID, discount code, transaction ID | Plaintext |
+    | Product prices and discount rules (catalog) | Plaintext, public |
+    | Balance, top-up amount, quantity, bill | CKKS ciphertext |
+    | Transaction metadata `[product_number, quantity, discount_number]` | CKKS ciphertext |
+
+    ## Encoding
+    Every binary artifact (context, keys, ciphertext) is serialized by Pyfhel and sent as
+    a standard RFC 4648 Base64 string with canonical padding inside JSON. Fields carrying
+    such a string end in `_b64`. Payloads are large, and a ciphertext shrinks as it moves
+    down the modulus chain:
+
+    | Base64 size | `balanced` | `deeper` |
+    | --- | --- | --- |
+    | Fresh ciphertext (amount, quantity, metadata) | 512 KiB | 1.33 MiB |
+    | Bill and balance after a purchase | 171 KiB | 683 KiB |
+    | Public key | 605 KiB | 1.42 MiB |
+    | Relinearization key | 1.77 MiB | 5.69 MiB |
+
+    ## Bill formula
+    For a purchase the server computes, entirely on ciphertext:
+
+    `bill = price × quantity × (1 − percent_discount) − fixed_discount`
+
+    `balance = balance − bill`
+
+    The price, `(1 − percent_discount)` and the fixed discount come from the server catalog
+    and are encrypted with the account's public key. The two ciphertext × ciphertext
+    multiplications are each followed by relinearization and rescaling. A balance may go
+    negative. The client detects this after decrypting.
+
+    ## CKKS profiles
+    | Profile | N | Modulus chain (bits) | Scale | Multiplications |
+    | --- | --- | --- | --- | --- |
+    | `balanced` | 8192 | 60, 40, 40, 60 | 2^40 | 2 |
+    | `deeper` | 16384 | 60, 40, 40, 40, 60 | 2^40 | 3 |
+
+    ## Errors
+    Every error uses the same body, `{"error": {"message": string, "status": integer}}`.
+    Requests are fully validated and evaluated before anything is stored, so a rejected
+    request never changes a balance or the history.
+
+    Ciphertexts are not authenticated. A ciphertext that is altered but still loads is
+    accepted, because CKKS supports evaluation on ciphertexts by design. Validation only
+    checks the format.
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local server (python -m backend.main)
+tags:
+  - name: Account
+    description: Activation, balance and history
+  - name: Money
+    description: Encrypted top-ups and purchases
+  - name: Catalog
+    description: Public prices
+  - name: SIMD bonus
+    description: Several bills in the slots of one ciphertext
+paths:
+  /api/activate:
+    post:
+      tags: [Account]
+      summary: Activate an account
+      description: |
+        Registers a user with its public CKKS artifacts and an initial balance of 0 that the
+        client encrypted. The server checks that the context matches the declared profile
+        and that it contains no secret key, then stores the artifacts and the balance.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ActivateRequest" }
+            example:
+              user_id: alice
+              profile_name: balanced
+              format_version: 1
+              context_b64: "gAAAAAQAAAAAAAAA..."
+              public_key_b64: "XqEQBAECAAAZGAcA..."
+              relin_key_b64: "XqEQBAECAADtRxUA..."
+              initial_balance_ct_b64: "XqEQBAEAAABxAAYA..."
+      responses:
+        "201":
+          description: Account activated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActivateResponse" }
+              example:
+                user_id: alice
+                status: activated
+                balance_ct_b64: "XqEQBAEAAABxAAYA..."
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409":
+          description: The user ID is already activated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: { message: Account is already activated, status: 409 } }
+  /api/balance/{user_id}:
+    get:
+      tags: [Account]
+      summary: Check balance
+      description: Returns the stored encrypted balance. Only the client can decrypt it.
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: Encrypted balance
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BalanceResponse" }
+              example: { user_id: alice, balance_ct_b64: "XqEQBAEAAABxAAYA..." }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotActivated" }
+  /api/topup:
+    post:
+      tags: [Money]
+      summary: Top up
+      description: Adds an encrypted amount to the encrypted balance with one homomorphic addition.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TopupRequest" }
+            example: { user_id: alice, amount_ct_b64: "XqEQBAEAAABxAAYA..." }
+      responses:
+        "200":
+          description: The new encrypted balance
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BalanceResponse" }
+              example: { user_id: alice, balance_ct_b64: "XqEQBAEAAABxAAYA..." }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotActivated" }
+  /api/transact:
+    post:
+      tags: [Money]
+      summary: Purchase
+      description: |
+        Computes the bill from the encrypted quantity and the catalog, subtracts it from the
+        balance and stores the bill with the encrypted metadata in the history. The balance
+        update and the history entry are committed together.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TransactRequest" }
+            example:
+              user_id: alice
+              product_id: beras-pandan-wangi
+              discount_code: percent-20
+              quantity_ct_b64: "XqEQBAEAAABxAAYA..."
+              metadata_ct_b64: "XqEQBAEAAABxAAYA..."
+      responses:
+        "200":
+          description: Encrypted bill and balance
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TransactResponse" }
+              example:
+                transaction_id: 3f2b8c1e-5d4a-4f7e-9b1c-2a6d8e0f4c3b
+                bill_ct_b64: "XqEQBAEAAABxAAYA..."
+                balance_ct_b64: "XqEQBAEAAABxAAYA..."
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotActivated" }
+  /api/transactions/{user_id}:
+    get:
+      tags: [Account]
+      summary: Transaction history
+      description: Returns every transaction of the user, oldest first, still encrypted.
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: Encrypted history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HistoryResponse" }
+              example:
+                user_id: alice
+                transactions:
+                  - transaction_id: 3f2b8c1e-5d4a-4f7e-9b1c-2a6d8e0f4c3b
+                    metadata_ct_b64: "XqEQBAEAAABxAAYA..."
+                    bill_ct_b64: "XqEQBAEAAABxAAYA..."
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotActivated" }
+  /api/catalog:
+    get:
+      tags: [Catalog]
+      summary: Product prices
+      description: |
+        Lists the public unit price of each product in rupiah. Prices are not secret: the
+        server uses them as plaintext before encrypting them for the bill.
+      responses:
+        "200":
+          description: Prices by product ID
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CatalogResponse" }
+              example: { products: { beras-pandan-wangi: 82500, tempe: 8500, kopi-gayo: 58000 } }
+  /api/simd/bills:
+    post:
+      tags: [SIMD bonus]
+      summary: Batch bill quote
+      description: |
+        Computes several independent bills in one ciphertext using CKKS slots. Slot `i`
+        holds the quantity of `items[i]`. The server evaluates the bill formula on the
+        whole vector with two ciphertext × ciphertext multiplications and returns one
+        ciphertext whose slot `i` is the bill of `items[i]`.
+
+        - **Padding:** unused slots are encoded as zero. The client reads only slots
+          `0` to `item_count − 1`.
+        - **Capacity:** `item_count` is at most 4096 for `balanced` and 8192 for `deeper`.
+          A larger batch returns 400.
+        - **No side effects:** the balance and the history are not changed. Purchases
+          still go through `/api/transact`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SimdRequest" }
+            example:
+              user_id: alice
+              item_count: 2
+              items:
+                - { product_id: beras-pandan-wangi, discount_code: percent-20 }
+                - { product_id: tempe, discount_code: null }
+              quantities_ct_b64: "XqEQBAEAAABxAAYA..."
+      responses:
+        "200":
+          description: One ciphertext holding every bill
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SimdResponse" }
+              example: { item_count: 2, bills_ct_b64: "XqEQBAEAAABxAAYA..." }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotActivated" }
+components:
+  parameters:
+    UserId:
+      name: user_id
+      in: path
+      required: true
+      schema: { $ref: "#/components/schemas/Identifier" }
+  responses:
+    BadRequest:
+      description: |
+        Malformed JSON, missing or extra fields, wrong types, invalid Base64, a ciphertext or
+        context that fails to load, or an unknown product or discount code.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { message: amount_ct_b64 is not valid Base64, status: 400 } }
+    NotActivated:
+      description: The user ID has never been activated
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { message: Account is not activated, status: 404 } }
+  schemas:
+    Identifier:
+      type: string
+      pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+      description: Letters, digits, `_` and `-`, starting with a letter or digit, at most 64 characters.
+    Base64:
+      type: string
+      format: byte
+      description: Pyfhel binary serialization encoded as canonical RFC 4648 Base64.
+    ActivateRequest:
+      type: object
+      additionalProperties: false
+      required: [user_id, profile_name, format_version, context_b64, public_key_b64, relin_key_b64, initial_balance_ct_b64]
+      properties:
+        user_id: { $ref: "#/components/schemas/Identifier" }
+        profile_name: { type: string, enum: [balanced, deeper], description: CKKS parameter profile }
+        format_version: { type: integer, enum: [1], description: Serialization format version }
+        context_b64: { allOf: [{ $ref: "#/components/schemas/Base64" }], description: CKKS parameters (no secret key) }
+        public_key_b64: { allOf: [{ $ref: "#/components/schemas/Base64" }], description: Public key }
+        relin_key_b64: { allOf: [{ $ref: "#/components/schemas/Base64" }], description: Relinearization key }
+        initial_balance_ct_b64: { allOf: [{ $ref: "#/components/schemas/Base64" }], description: Encryption of 0 }
+    ActivateResponse:
+      type: object
+      required: [user_id, status, balance_ct_b64]
+      properties:
+        user_id: { $ref: "#/components/schemas/Identifier" }
+        status: { type: string, enum: [activated] }
+        balance_ct_b64: { $ref: "#/components/schemas/Base64" }
+    BalanceResponse:
+      type: object
+      required: [user_id, balance_ct_b64]
+      properties:
+        user_id: { $ref: "#/components/schemas/Identifier" }
+        balance_ct_b64: { allOf: [{ $ref: "#/components/schemas/Base64" }], description: Encrypted balance }
+    TopupRequest:
+      type: object
+      additionalProperties: false
+      required: [user_id, amount_ct_b64]
+      properties:
+        user_id: { $ref: "#/components/schemas/Identifier" }
+        amount_ct_b64: { allOf: [{ $ref: "#/components/schemas/Base64" }], description: Encrypted top-up amount in rupiah }
+    TransactRequest:
+      type: object
+      additionalProperties: false
+      required: [user_id, product_id, discount_code, quantity_ct_b64, metadata_ct_b64]
+      properties:
+        user_id: { $ref: "#/components/schemas/Identifier" }
+        product_id: { allOf: [{ $ref: "#/components/schemas/Identifier" }], description: Catalog product ID }
+        discount_code:
+          allOf: [{ $ref: "#/components/schemas/Identifier" }]
+          nullable: true
+          description: "`percent-20`, `fixed-250`, `both-10-500`, or null for no discount"
+        quantity_ct_b64: { allOf: [{ $ref: "#/components/schemas/Base64" }], description: Encrypted quantity, may be fractional }
+        metadata_ct_b64:
+          allOf: [{ $ref: "#/components/schemas/Base64" }]
+          description: Encrypted vector `[product_number, quantity, discount_number]`, stored as is for the history
+    TransactResponse:
+      type: object
+      required: [transaction_id, bill_ct_b64, balance_ct_b64]
+      properties:
+        transaction_id: { type: string, format: uuid }
+        bill_ct_b64: { allOf: [{ $ref: "#/components/schemas/Base64" }], description: Encrypted bill }
+        balance_ct_b64: { allOf: [{ $ref: "#/components/schemas/Base64" }], description: Encrypted balance after the purchase }
+    HistoryResponse:
+      type: object
+      required: [user_id, transactions]
+      properties:
+        user_id: { $ref: "#/components/schemas/Identifier" }
+        transactions:
+          type: array
+          items:
+            type: object
+            required: [transaction_id, metadata_ct_b64, bill_ct_b64]
+            properties:
+              transaction_id: { type: string, format: uuid }
+              metadata_ct_b64: { $ref: "#/components/schemas/Base64" }
+              bill_ct_b64: { $ref: "#/components/schemas/Base64" }
+    CatalogResponse:
+      type: object
+      required: [products]
+      properties:
+        products:
+          type: object
+          additionalProperties: { type: number, description: Unit price in rupiah }
+    SimdRequest:
+      type: object
+      additionalProperties: false
+      required: [user_id, item_count, items, quantities_ct_b64]
+      properties:
+        user_id: { $ref: "#/components/schemas/Identifier" }
+        item_count: { type: integer, minimum: 1, description: Must equal the length of `items` }
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [product_id, discount_code]
+            properties:
+              product_id: { $ref: "#/components/schemas/Identifier" }
+              discount_code:
+                allOf: [{ $ref: "#/components/schemas/Identifier" }]
+                nullable: true
+        quantities_ct_b64:
+          allOf: [{ $ref: "#/components/schemas/Base64" }]
+          description: One ciphertext whose slot `i` is the quantity of `items[i]`
+    SimdResponse:
+      type: object
+      required: [item_count, bills_ct_b64]
+      properties:
+        item_count: { type: integer }
+        bills_ct_b64:
+          allOf: [{ $ref: "#/components/schemas/Base64" }]
+          description: One ciphertext whose slot `i` is the bill of `items[i]`
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [message, status]
+          properties:
+            message: { type: string }
+            status: { type: integer }
