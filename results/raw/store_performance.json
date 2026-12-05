@@ -1,0 +1,254 @@
+{
+  "environment": {
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu": "AMD Ryzen 5 5500U with Radeon Graphics",
+    "logical_cpus": 12,
+    "python": "3.13.7 (main, Sep  2 2025, 14:21:46) [Clang 20.1.4 ]",
+    "libraries": {
+      "Pyfhel": "3.5.0",
+      "numpy": "2.5.5",
+      "Flask": "3.1.3",
+      "Werkzeug": "3.1.9"
+    }
+  },
+  "method": {
+    "clock": "perf_counter_ns",
+    "time_unit": "ms",
+    "warmups": 5,
+    "runs": 30,
+    "p95": "nearest rank, ceil(0.95 * n), one-based",
+    "keygen": "Pyfhel generates the secret and public keys together.",
+    "client": "Encoding/encryption and decryption/decoding are combined by Pyfhel. Purchase timings sum both fields.",
+    "server": "Fixed fresh ciphertexts. Evaluator totals exclude HTTP and storage. Native primitive samples sum all calls per service invocation in a separate pass.",
+    "http": "ClientService calls over loopback to a separate Flask process with SQLite. One temporary account per profile, alternating top-up and purchase including warm-ups.",
+    "inputs": {
+      "topup": 25000,
+      "product": "product-1",
+      "quantity": 2,
+      "discount": "both-10-500"
+    }
+  },
+  "profiles": {
+    "balanced": {
+      "timings": {
+        "keygen_context": {
+          "median_ms": 13.030992999999999,
+          "p95_ms": 14.455954
+        },
+        "keygen_secret_and_public": {
+          "median_ms": 3.7295115,
+          "p95_ms": 5.447437
+        },
+        "keygen_relinearization": {
+          "median_ms": 7.945175,
+          "p95_ms": 10.234215
+        },
+        "client_topup_encrypt": {
+          "median_ms": 5.729538,
+          "p95_ms": 7.944439
+        },
+        "client_topup_decrypt": {
+          "median_ms": 1.6749364999999998,
+          "p95_ms": 2.383925
+        },
+        "client_purchase_encrypt": {
+          "median_ms": 11.526407,
+          "p95_ms": 16.003774
+        },
+        "client_purchase_decrypt": {
+          "median_ms": 1.2743440000000001,
+          "p95_ms": 1.8418649999999999
+        },
+        "server_topup": {
+          "median_ms": 0.20132650000000002,
+          "p95_ms": 0.316744
+        },
+        "server_purchase": {
+          "median_ms": 26.4464785,
+          "p95_ms": 33.983306
+        },
+        "server_topup_add": {
+          "median_ms": 0.1097255,
+          "p95_ms": 0.194377
+        },
+        "server_purchase_multiply": {
+          "median_ms": 1.236069,
+          "p95_ms": 1.480002
+        },
+        "server_purchase_relinearize": {
+          "median_ms": 5.4166355,
+          "p95_ms": 6.957191
+        },
+        "server_purchase_rescale_to_next": {
+          "median_ms": 1.478849,
+          "p95_ms": 2.032399
+        },
+        "server_purchase_sub": {
+          "median_ms": 0.069635,
+          "p95_ms": 0.09478
+        },
+        "http_topup": {
+          "median_ms": 31.8685585,
+          "p95_ms": 36.579492
+        },
+        "http_purchase": {
+          "median_ms": 78.6377975,
+          "p95_ms": 91.658703
+        }
+      },
+      "artifact_sizes": {
+        "parameters": {
+          "binary_bytes": 121,
+          "base64_bytes": 164
+        },
+        "public_key": {
+          "binary_bytes": 465095,
+          "base64_bytes": 620128
+        },
+        "secret_key": {
+          "binary_bytes": 232523,
+          "base64_bytes": 310032
+        },
+        "relin_key": {
+          "binary_bytes": 1394402,
+          "base64_bytes": 1859204
+        },
+        "topup_amount": {
+          "binary_bytes": 393329,
+          "base64_bytes": 524440
+        },
+        "purchase_quantity": {
+          "binary_bytes": 393329,
+          "base64_bytes": 524440
+        },
+        "purchase_metadata": {
+          "binary_bytes": 393329,
+          "base64_bytes": 524440
+        },
+        "balance_after_topup": {
+          "binary_bytes": 393329,
+          "base64_bytes": 524440
+        },
+        "bill": {
+          "binary_bytes": 131185,
+          "base64_bytes": 174916
+        },
+        "balance_after_purchase": {
+          "binary_bytes": 131185,
+          "base64_bytes": 174916
+        }
+      }
+    },
+    "deeper": {
+      "timings": {
+        "keygen_context": {
+          "median_ms": 32.33932,
+          "p95_ms": 38.016213
+        },
+        "keygen_secret_and_public": {
+          "median_ms": 9.3440745,
+          "p95_ms": 13.206993
+        },
+        "keygen_relinearization": {
+          "median_ms": 25.038981,
+          "p95_ms": 34.63882
+        },
+        "client_topup_encrypt": {
+          "median_ms": 13.973948499999999,
+          "p95_ms": 17.327377
+        },
+        "client_topup_decrypt": {
+          "median_ms": 4.752656,
+          "p95_ms": 6.267191
+        },
+        "client_purchase_encrypt": {
+          "median_ms": 28.668236,
+          "p95_ms": 34.042911000000004
+        },
+        "client_purchase_decrypt": {
+          "median_ms": 4.7225535,
+          "p95_ms": 6.89635
+        },
+        "server_topup": {
+          "median_ms": 0.5196415,
+          "p95_ms": 0.719605
+        },
+        "server_purchase": {
+          "median_ms": 71.8639175,
+          "p95_ms": 82.962863
+        },
+        "server_topup_add": {
+          "median_ms": 0.42849400000000004,
+          "p95_ms": 0.599264
+        },
+        "server_purchase_multiply": {
+          "median_ms": 3.5491705,
+          "p95_ms": 4.177523
+        },
+        "server_purchase_relinearize": {
+          "median_ms": 17.886763000000002,
+          "p95_ms": 20.764336
+        },
+        "server_purchase_rescale_to_next": {
+          "median_ms": 5.0010225,
+          "p95_ms": 6.199796
+        },
+        "server_purchase_sub": {
+          "median_ms": 0.303473,
+          "p95_ms": 0.456781
+        },
+        "http_topup": {
+          "median_ms": 81.776941,
+          "p95_ms": 90.548929
+        },
+        "http_purchase": {
+          "median_ms": 219.453751,
+          "p95_ms": 234.56466
+        }
+      },
+      "artifact_sizes": {
+        "parameters": {
+          "binary_bytes": 128,
+          "base64_bytes": 172
+        },
+        "public_key": {
+          "binary_bytes": 1118257,
+          "base64_bytes": 1491012
+        },
+        "secret_key": {
+          "binary_bytes": 558374,
+          "base64_bytes": 744500
+        },
+        "relin_key": {
+          "binary_bytes": 4476979,
+          "base64_bytes": 5969308
+        },
+        "topup_amount": {
+          "binary_bytes": 1048689,
+          "base64_bytes": 1398252
+        },
+        "purchase_quantity": {
+          "binary_bytes": 1048689,
+          "base64_bytes": 1398252
+        },
+        "purchase_metadata": {
+          "binary_bytes": 1048689,
+          "base64_bytes": 1398252
+        },
+        "balance_after_topup": {
+          "binary_bytes": 1048689,
+          "base64_bytes": 1398252
+        },
+        "bill": {
+          "binary_bytes": 524401,
+          "base64_bytes": 699204
+        },
+        "balance_after_purchase": {
+          "binary_bytes": 524401,
+          "base64_bytes": 699204
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "U10",
+  "recorded_at": "2026-12-05T04:36:24.721337+00:00",
+  "input": {
+    "user_id": "inactive",
+    "profile": "balanced",
+    "topup": 5000,
+    "purchase": "product-2 x1"
+  },
+  "steps": [
+    "Generate keys locally",
+    "Call CheckBalance, Topup and Transact before activation"
+  ],
+  "expected": {
+    "status_for_each_service": 404
+  },
+  "actual": {
+    "check_balance": {
+      "status": 404,
+      "message": "Account is not activated"
+    },
+    "topup": {
+      "status": 404,
+      "message": "Account is not activated"
+    },
+    "transact": {
+      "status": 404,
+      "message": "Account is not activated"
+    }
+  }
+}

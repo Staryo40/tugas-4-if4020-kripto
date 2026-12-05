@@ -1,0 +1,46 @@
+{
+  "id": "U08",
+  "recorded_at": "2026-12-05T04:36:24.599703+00:00",
+  "input": {
+    "profile": "balanced",
+    "endpoint": "/api/topup",
+    "cases": [
+      "malformed JSON",
+      "wrong field type",
+      "invalid Base64",
+      "unloadable binary"
+    ]
+  },
+  "steps": [
+    "Activate, top up and buy once",
+    "Compare balance and history after each rejection",
+    "Separately add encrypted 1 to encrypted 10, serialize, reload and decrypt"
+  ],
+  "expected": {
+    "invalid_status": 400,
+    "balance_and_history_unchanged": true,
+    "local_sum": 11
+  },
+  "actual": {
+    "rejections": {
+      "malformed JSON": {
+        "status": 400,
+        "message": "Request body must be a JSON object"
+      },
+      "wrong field type": {
+        "status": 400,
+        "message": "amount_ct_b64 must be a Base64 string"
+      },
+      "invalid Base64": {
+        "status": 400,
+        "message": "amount_ct_b64 is not valid Base64"
+      },
+      "unloadable binary": {
+        "status": 400,
+        "message": "Invalid ciphertext or cryptographic context: incompatible version"
+      }
+    },
+    "balance_and_history_unchanged": true,
+    "local_sum_raw": 11.000000001227182
+  }
+}
