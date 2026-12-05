@@ -1,0 +1,164 @@
+{
+  "id": "SIMD-balanced-8",
+  "recorded_at": "2026-12-05T06:33:48.326049+00:00",
+  "input": {
+    "profile": "balanced",
+    "items": [
+      {
+        "product_id": "beras-pandan-wangi",
+        "discount_code": "percent-20",
+        "quantity": "1"
+      },
+      {
+        "product_id": "tempe",
+        "discount_code": "fixed-250",
+        "quantity": "3"
+      },
+      {
+        "product_id": "kopi-gayo",
+        "discount_code": "both-10-500",
+        "quantity": "2"
+      },
+      {
+        "product_id": "product-2",
+        "discount_code": null,
+        "quantity": "1.5"
+      },
+      {
+        "product_id": "telur-ayam",
+        "discount_code": "percent-20",
+        "quantity": "2"
+      },
+      {
+        "product_id": "bayam-hijau",
+        "discount_code": null,
+        "quantity": "4"
+      },
+      {
+        "product_id": "botol-minum",
+        "discount_code": "both-10-500",
+        "quantity": "1"
+      },
+      {
+        "product_id": "kertas-a4",
+        "discount_code": "fixed-250",
+        "quantity": "0.5"
+      }
+    ]
+  },
+  "steps": [
+    "Encrypt every quantity into one ciphertext, one slot per item",
+    "POST /api/simd/bills once and decrypt the first item_count slots",
+    "Send each item alone with item_count 1 for comparison",
+    "Check the balance and history did not change"
+  ],
+  "expected": {
+    "references": [
+      "66000.0",
+      "25250",
+      "103900.0",
+      "10500.0",
+      "36000.0",
+      "18000",
+      "79600.0",
+      "29000.0"
+    ],
+    "tolerance": 0.25,
+    "ciphertexts_per_direction": 1
+  },
+  "actual": {
+    "slots": [
+      {
+        "product_id": "beras-pandan-wangi",
+        "discount_code": "percent-20",
+        "quantity": "1",
+        "reference": "66000.0",
+        "batch_slot": 66000.00017776072,
+        "single_request": 66000.00024442855,
+        "batch_error": 0.0001777607249096036,
+        "batch_vs_single": 6.666782428510487e-05
+      },
+      {
+        "product_id": "tempe",
+        "discount_code": "fixed-250",
+        "quantity": "3",
+        "reference": "25250",
+        "batch_slot": 25249.9999742617,
+        "single_request": 25250.000031837917,
+        "batch_error": 2.573829988250509e-05,
+        "batch_vs_single": 5.75762169319205e-05
+      },
+      {
+        "product_id": "kopi-gayo",
+        "discount_code": "both-10-500",
+        "quantity": "2",
+        "reference": "103900.0",
+        "batch_slot": 103899.99995520408,
+        "single_request": 103900.00009089532,
+        "batch_error": 4.4795917347073555e-05,
+        "batch_vs_single": 0.00013569123984780163
+      },
+      {
+        "product_id": "product-2",
+        "discount_code": null,
+        "quantity": "1.5",
+        "reference": "10500.0",
+        "batch_slot": 10499.99998631272,
+        "single_request": 10499.999968726255,
+        "batch_error": 1.3687280443264171e-05,
+        "batch_vs_single": 1.7586464309715666e-05
+      },
+      {
+        "product_id": "telur-ayam",
+        "discount_code": "percent-20",
+        "quantity": "2",
+        "reference": "36000.0",
+        "batch_slot": 36000.00002868276,
+        "single_request": 35999.999979130924,
+        "batch_error": 2.8682763513643295e-05,
+        "batch_vs_single": 4.955183976562694e-05
+      },
+      {
+        "product_id": "bayam-hijau",
+        "discount_code": null,
+        "quantity": "4",
+        "reference": "18000",
+        "batch_slot": 17999.99996646802,
+        "single_request": 17999.999983797985,
+        "batch_error": 3.353197826072574e-05,
+        "batch_vs_single": 1.7329963156953454e-05
+      },
+      {
+        "product_id": "botol-minum",
+        "discount_code": "both-10-500",
+        "quantity": "1",
+        "reference": "79600.0",
+        "batch_slot": 79599.99980764442,
+        "single_request": 79599.99977875472,
+        "batch_error": 0.00019235558283980936,
+        "batch_vs_single": 2.8889699024148285e-05
+      },
+      {
+        "product_id": "kertas-a4",
+        "discount_code": "fixed-250",
+        "quantity": "0.5",
+        "reference": "29000.0",
+        "batch_slot": 28999.99991964506,
+        "single_request": 29000.000023727604,
+        "batch_error": 8.035494101932272e-05,
+        "batch_vs_single": 0.00010408254456706345
+      }
+    ],
+    "item_count": 8,
+    "quantities_ciphertext": {
+      "preview": "/M/7qQAAANEr8Vu2AAAAUdLgwPsAAABpgZkpfwAAAIADnhXIAAAAwJUBm8EAAACWmeXWkgAAAFp27G0SAAAAjBmrVO8AAAA=",
+      "base64_chars": 524440,
+      "binary_bytes": 393329
+    },
+    "bills_ciphertext": {
+      "preview": "OHO9pIgB945jd7jyzwBav0gNkCmtC8g6BNpgMd0BwhIfNgZ3NwFErQQ+hpu8AVPY+ruC7ZYBKaXmKCF8RgeEIe7HkksBDg==",
+      "base64_chars": 174916,
+      "binary_bytes": 131185
+    }
+  }
+}

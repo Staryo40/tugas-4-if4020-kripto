@@ -1,0 +1,140 @@
+{
+  "id": "U05-balanced",
+  "recorded_at": "2026-12-05T06:33:52.964731+00:00",
+  "input": {
+    "user_id": "alice",
+    "profile": "balanced",
+    "topup": "200000",
+    "purchases": [
+      {
+        "product": "beras-pandan-wangi",
+        "discount": "percent-20",
+        "quantity": "1"
+      },
+      {
+        "product": "tempe",
+        "discount": "fixed-250",
+        "quantity": "3"
+      },
+      {
+        "product": "kopi-gayo",
+        "discount": "both-10-500",
+        "quantity": "2"
+      },
+      {
+        "product": "product-2",
+        "discount": null,
+        "quantity": "1.5"
+      }
+    ]
+  },
+  "steps": [
+    "Activate and top up",
+    "Buy once per discount mode and decrypt each bill and balance",
+    "CheckBalance",
+    "GetTransact and decrypt every entry"
+  ],
+  "expected": {
+    "final_balance": "-5650.0",
+    "history_length": 4
+  },
+  "actual": {
+    "purchases": [
+      {
+        "product": "beras-pandan-wangi",
+        "discount": "percent-20",
+        "quantity": "1",
+        "transaction_id": "f3493fe2-f5d4-4331-accb-c8861f703eef",
+        "expected_bill": "66000.0",
+        "bill_raw": 65999.99997155298,
+        "expected_balance": "134000.0",
+        "balance_raw": 134000.00002844608
+      },
+      {
+        "product": "tempe",
+        "discount": "fixed-250",
+        "quantity": "3",
+        "transaction_id": "e251ccd2-f95c-4a94-a821-5eda6f34c7ce",
+        "expected_bill": "25250",
+        "bill_raw": 25249.99997390025,
+        "expected_balance": "108750.0",
+        "balance_raw": 108750.00005454585
+      },
+      {
+        "product": "kopi-gayo",
+        "discount": "both-10-500",
+        "quantity": "2",
+        "transaction_id": "2c281c10-d36d-46b3-b949-7c1039dc4a1f",
+        "expected_bill": "103900.0",
+        "bill_raw": 103900.00010805581,
+        "expected_balance": "4850.0",
+        "balance_raw": 4849.999946490025
+      },
+      {
+        "product": "product-2",
+        "discount": null,
+        "quantity": "1.5",
+        "transaction_id": "2f54242c-3a41-4bc3-91a1-1a3d88203e22",
+        "expected_bill": "10500.0",
+        "bill_raw": 10500.000006614451,
+        "expected_balance": "-5650.0",
+        "balance_raw": -5650.000060124428
+      }
+    ],
+    "final_balance_raw": -5650.000060124428,
+    "history": [
+      {
+        "transaction_id": "f3493fe2-f5d4-4331-accb-c8861f703eef",
+        "product_id": "beras-pandan-wangi",
+        "discount_code": "percent-20",
+        "quantity": 1.0,
+        "ids_reliable": true,
+        "metadata_raw": [
+          2.9999999997200053,
+          0.999999999361735,
+          1.0000000011620744
+        ],
+        "bill_raw": 65999.99997155298
+      },
+      {
+        "transaction_id": "e251ccd2-f95c-4a94-a821-5eda6f34c7ce",
+        "product_id": "tempe",
+        "discount_code": "fixed-250",
+        "quantity": 3.0,
+        "ids_reliable": true,
+        "metadata_raw": [
+          10.000000000973417,
+          2.999999999258903,
+          2.0000000007872467
+        ],
+        "bill_raw": 25249.99997390025
+      },
+      {
+        "transaction_id": "2c281c10-d36d-46b3-b949-7c1039dc4a1f",
+        "product_id": "kopi-gayo",
+        "discount_code": "both-10-500",
+        "quantity": 2.0,
+        "ids_reliable": true,
+        "metadata_raw": [
+          15.000000001482638,
+          2.0000000003478204,
+          3.0000000003537934
+        ],
+        "bill_raw": 103900.00010805581
+      },
+      {
+        "transaction_id": "2f54242c-3a41-4bc3-91a1-1a3d88203e22",
+        "product_id": "product-2",
+        "discount_code": "none",
+        "quantity": 1.5,
+        "ids_reliable": true,
+        "metadata_raw": [
+          2.000000000978504,
+          1.5000000002398735,
+          -3.428483781628582e-10
+        ],
+        "bill_raw": 10500.000006614451
+      }
+    ]
+  }
+}

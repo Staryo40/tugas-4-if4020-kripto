@@ -1,10 +1,10 @@
 {
   "environment": {
-    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "platform": "Linux-7.3.3-200.fc44.x86_64-x86_64-with-glibc2.43",
     "machine": "x86_64",
-    "cpu": "AMD Ryzen 5 5500U with Radeon Graphics",
-    "logical_cpus": 12,
-    "python": "3.13.7 (main, Sep  2 2025, 14:21:46) [Clang 20.1.4 ]",
+    "cpu": "AMD Ryzen 7 8845HS w/ Radeon 780M Graphics",
+    "logical_cpus": 16,
+    "python": "3.13.18 (main, Dec  1 2026, 15:54:21) [Clang 23.1.3 ]",
     "libraries": {
       "Pyfhel": "3.5.0",
       "numpy": "2.5.5",
@@ -33,68 +33,68 @@
     "balanced": {
       "timings": {
         "keygen_context": {
-          "median_ms": 13.030992999999999,
-          "p95_ms": 14.455954
+          "median_ms": 58.767932,
+          "p95_ms": 60.16578
         },
         "keygen_secret_and_public": {
-          "median_ms": 3.7295115,
-          "p95_ms": 5.447437
+          "median_ms": 1.7620149999999999,
+          "p95_ms": 1.819644
         },
         "keygen_relinearization": {
-          "median_ms": 7.945175,
-          "p95_ms": 10.234215
+          "median_ms": 3.8207715,
+          "p95_ms": 4.156645
         },
         "client_topup_encrypt": {
-          "median_ms": 5.729538,
-          "p95_ms": 7.944439
+          "median_ms": 2.759117,
+          "p95_ms": 3.19495
         },
         "client_topup_decrypt": {
-          "median_ms": 1.6749364999999998,
-          "p95_ms": 2.383925
+          "median_ms": 0.8184495,
+          "p95_ms": 0.908013
         },
         "client_purchase_encrypt": {
-          "median_ms": 11.526407,
-          "p95_ms": 16.003774
+          "median_ms": 5.4252895,
+          "p95_ms": 7.042792
         },
         "client_purchase_decrypt": {
-          "median_ms": 1.2743440000000001,
-          "p95_ms": 1.8418649999999999
+          "median_ms": 0.5756515,
+          "p95_ms": 0.664864
         },
         "server_topup": {
-          "median_ms": 0.20132650000000002,
-          "p95_ms": 0.316744
+          "median_ms": 0.074365,
+          "p95_ms": 0.082616
         },
         "server_purchase": {
-          "median_ms": 26.4464785,
-          "p95_ms": 33.983306
+          "median_ms": 12.4219845,
+          "p95_ms": 14.225888
         },
         "server_topup_add": {
-          "median_ms": 0.1097255,
-          "p95_ms": 0.194377
+          "median_ms": 0.0457665,
+          "p95_ms": 0.053641
         },
         "server_purchase_multiply": {
-          "median_ms": 1.236069,
-          "p95_ms": 1.480002
+          "median_ms": 0.47142,
+          "p95_ms": 0.488673
         },
         "server_purchase_relinearize": {
-          "median_ms": 5.4166355,
-          "p95_ms": 6.957191
+          "median_ms": 2.7292055,
+          "p95_ms": 2.828087
         },
         "server_purchase_rescale_to_next": {
-          "median_ms": 1.478849,
-          "p95_ms": 2.032399
+          "median_ms": 0.741454,
+          "p95_ms": 0.7924260000000001
         },
         "server_purchase_sub": {
-          "median_ms": 0.069635,
-          "p95_ms": 0.09478
+          "median_ms": 0.032306,
+          "p95_ms": 0.041649000000000005
         },
         "http_topup": {
-          "median_ms": 31.8685585,
-          "p95_ms": 36.579492
+          "median_ms": 12.3390925,
+          "p95_ms": 14.308765
         },
         "http_purchase": {
-          "median_ms": 78.6377975,
-          "p95_ms": 91.658703
+          "median_ms": 33.192248000000006,
+          "p95_ms": 49.779538
         }
       },
       "artifact_sizes": {
@@ -103,16 +103,16 @@
           "base64_bytes": 164
         },
         "public_key": {
-          "binary_bytes": 465095,
-          "base64_bytes": 620128
+          "binary_bytes": 464898,
+          "base64_bytes": 619864
         },
         "secret_key": {
-          "binary_bytes": 232523,
-          "base64_bytes": 310032
+          "binary_bytes": 232371,
+          "base64_bytes": 309828
         },
         "relin_key": {
-          "binary_bytes": 1394402,
-          "base64_bytes": 1859204
+          "binary_bytes": 1394595,
+          "base64_bytes": 1859460
         },
         "topup_amount": {
           "binary_bytes": 393329,
@@ -143,68 +143,68 @@
     "deeper": {
       "timings": {
         "keygen_context": {
-          "median_ms": 32.33932,
-          "p95_ms": 38.016213
+          "median_ms": 86.04242149999999,
+          "p95_ms": 87.001747
         },
         "keygen_secret_and_public": {
-          "median_ms": 9.3440745,
-          "p95_ms": 13.206993
+          "median_ms": 4.494322,
+          "p95_ms": 5.21339
         },
         "keygen_relinearization": {
-          "median_ms": 25.038981,
-          "p95_ms": 34.63882
+          "median_ms": 12.956011499999999,
+          "p95_ms": 15.997812
         },
         "client_topup_encrypt": {
-          "median_ms": 13.973948499999999,
-          "p95_ms": 17.327377
+          "median_ms": 7.195695499999999,
+          "p95_ms": 10.074544
         },
         "client_topup_decrypt": {
-          "median_ms": 4.752656,
-          "p95_ms": 6.267191
+          "median_ms": 2.3479609999999997,
+          "p95_ms": 3.367566
         },
         "client_purchase_encrypt": {
-          "median_ms": 28.668236,
-          "p95_ms": 34.042911000000004
+          "median_ms": 14.044321,
+          "p95_ms": 20.891258
         },
         "client_purchase_decrypt": {
-          "median_ms": 4.7225535,
-          "p95_ms": 6.89635
+          "median_ms": 2.281049,
+          "p95_ms": 3.727244
         },
         "server_topup": {
-          "median_ms": 0.5196415,
-          "p95_ms": 0.719605
+          "median_ms": 0.1664045,
+          "p95_ms": 0.2917
         },
         "server_purchase": {
-          "median_ms": 71.8639175,
-          "p95_ms": 82.962863
+          "median_ms": 35.3426665,
+          "p95_ms": 49.148387
         },
         "server_topup_add": {
-          "median_ms": 0.42849400000000004,
-          "p95_ms": 0.599264
+          "median_ms": 0.120613,
+          "p95_ms": 0.15384
         },
         "server_purchase_multiply": {
-          "median_ms": 3.5491705,
-          "p95_ms": 4.177523
+          "median_ms": 1.3450039999999999,
+          "p95_ms": 1.4894
         },
         "server_purchase_relinearize": {
-          "median_ms": 17.886763000000002,
-          "p95_ms": 20.764336
+          "median_ms": 9.322629,
+          "p95_ms": 10.575429
         },
         "server_purchase_rescale_to_next": {
-          "median_ms": 5.0010225,
-          "p95_ms": 6.199796
+          "median_ms": 2.351499,
+          "p95_ms": 2.598043
         },
         "server_purchase_sub": {
-          "median_ms": 0.303473,
-          "p95_ms": 0.456781
+          "median_ms": 0.12474099999999999,
+          "p95_ms": 0.161074
         },
         "http_topup": {
-          "median_ms": 81.776941,
-          "p95_ms": 90.548929
+          "median_ms": 31.234572999999997,
+          "p95_ms": 34.465456
         },
         "http_purchase": {
-          "median_ms": 219.453751,
-          "p95_ms": 234.56466
+          "median_ms": 88.9606785,
+          "p95_ms": 94.399619
         }
       },
       "artifact_sizes": {
@@ -213,16 +213,16 @@
           "base64_bytes": 172
         },
         "public_key": {
-          "binary_bytes": 1118257,
-          "base64_bytes": 1491012
+          "binary_bytes": 1116524,
+          "base64_bytes": 1488700
         },
         "secret_key": {
-          "binary_bytes": 558374,
-          "base64_bytes": 744500
+          "binary_bytes": 558250,
+          "base64_bytes": 744336
         },
         "relin_key": {
-          "binary_bytes": 4476979,
-          "base64_bytes": 5969308
+          "binary_bytes": 4476235,
+          "base64_bytes": 5968316
         },
         "topup_amount": {
           "binary_bytes": 1048689,

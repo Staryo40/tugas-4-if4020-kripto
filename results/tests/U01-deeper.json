@@ -1,6 +1,6 @@
 {
   "id": "U01-deeper",
-  "recorded_at": "2026-12-04T20:55:20.586994+00:00",
+  "recorded_at": "2026-12-05T06:33:50.164306+00:00",
   "input": {
     "user_id": "alice",
     "profile": "deeper",
@@ -13,16 +13,16 @@
   ],
   "expected": "|balance| <= 0.25",
   "actual": {
-    "activation_raw": 1.7567736610091369e-09,
-    "check_balance_raw": 1.7567736610091369e-09,
+    "activation_raw": 6.537476918897334e-10,
+    "check_balance_raw": 6.537476918897334e-10,
     "activate_request": {
       "user_id": "alice",
       "profile_name": "deeper",
       "format_version": 1,
       "context_b64": "gAAAAAUAAAAAAAAAPAAAACgA...+DBQcKfCpvryzskBRmDwBYg= (172 chars)",
-      "public_key_b64": "XqEQBAECAABjEBEAAAAAACi1...1wx+IhOW9T+iCSgRI/ZLQggH (1491076 chars)",
-      "relin_key_b64": "XqEQBAECAADEUUQAAAAAACi1...1A0kgajlwCHMCd1VvqEuJikG (5969840 chars)",
-      "initial_balance_ct_b64": "XqEQBAEAAABxABAAAAAAAJvA...AAAPvcmXXQAAADWB3UU2AAAA (1398252 chars)"
+      "public_key_b64": "XqEQBAECAAB7DhEAAAAAACi1...O/LJVt5JkgV0CCCD40rnAg== (1490428 chars)",
+      "relin_key_b64": "XqEQBAECAADfS0QAAAAAACi1...Mw0y1zHGlqfZAPgvM6u0mHQI (5967828 chars)",
+      "initial_balance_ct_b64": "XqEQBAEAAABxABAAAAAAAJvA...AAB0yTBHcgAAAJH97jkaAAAA (1398252 chars)"
     }
   },
   "passed": true

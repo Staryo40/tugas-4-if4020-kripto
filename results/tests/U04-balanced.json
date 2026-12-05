@@ -1,0 +1,66 @@
+{
+  "id": "U04-balanced",
+  "recorded_at": "2026-12-05T06:33:51.722265+00:00",
+  "input": {
+    "user_id": "alice",
+    "profile": "balanced",
+    "topups": [
+      "10000",
+      "250.75",
+      "0.25",
+      "5000",
+      "1234.56",
+      "99999.99"
+    ]
+  },
+  "steps": [
+    "Activate with an encrypted zero balance",
+    "Top up each amount in order and decrypt the returned balance",
+    "CheckBalance after the last top-up"
+  ],
+  "expected": {
+    "final_balance": "116485.55",
+    "tolerance": 0.25
+  },
+  "actual": {
+    "per_topup": [
+      {
+        "amount": "10000",
+        "reference": "10000",
+        "decrypted_raw": 9999.999999997443,
+        "absolute_error": 2.557499101385474e-09
+      },
+      {
+        "amount": "250.75",
+        "reference": "10250.75",
+        "decrypted_raw": 10250.74999999666,
+        "absolute_error": 3.3396645449101925e-09
+      },
+      {
+        "amount": "0.25",
+        "reference": "10251.00",
+        "decrypted_raw": 10250.999999997579,
+        "absolute_error": 2.421074896119535e-09
+      },
+      {
+        "amount": "5000",
+        "reference": "15251.00",
+        "decrypted_raw": 15250.999999997503,
+        "absolute_error": 2.497472451068461e-09
+      },
+      {
+        "amount": "1234.56",
+        "reference": "16485.56",
+        "decrypted_raw": 16485.559999997276,
+        "absolute_error": 2.724846126511693e-09
+      },
+      {
+        "amount": "99999.99",
+        "reference": "116485.55",
+        "decrypted_raw": 116485.54999999653,
+        "absolute_error": 3.4779077395796776e-09
+      }
+    ],
+    "final_balance_raw": 116485.54999999653
+  }
+}

@@ -1,6 +1,6 @@
 {
   "id": "U02",
-  "recorded_at": "2026-12-04T20:55:21.109991+00:00",
+  "recorded_at": "2026-12-05T06:33:50.803475+00:00",
   "input": {
     "user_id": "alice",
     "profile": "balanced",
@@ -24,19 +24,19 @@
     "same_public_key": true
   },
   "actual": {
-    "balance_raw": 77999.98186852632,
+    "balance_raw": 77999.99994408293,
     "history": [
       {
-        "transaction_id": "c854d0e8-433d-45b5-b91c-08e25b761f93",
+        "transaction_id": "7d701d69-cceb-44d5-8bd9-c3a27794a9c2",
         "product_id": "product-1",
         "discount_code": "both-10-500",
         "quantity": 2.0,
         "metadata_raw": [
-          0.9999999998407416,
-          1.9999999994586055,
-          2.999999999086512
+          1.0000000007073102,
+          2.000000001504929,
+          3.0000000013571713
         ],
-        "bill_raw": 22000.0181314736
+        "bill_raw": 22000.00005591513
       }
     ],
     "same_public_key": true

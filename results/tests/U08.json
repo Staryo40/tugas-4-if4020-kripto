@@ -1,6 +1,6 @@
 {
   "id": "U08",
-  "recorded_at": "2026-12-05T04:36:24.599703+00:00",
+  "recorded_at": "2026-12-05T06:33:55.145186+00:00",
   "input": {
     "profile": "balanced",
     "endpoint": "/api/topup",
@@ -41,6 +41,6 @@
       }
     },
     "balance_and_history_unchanged": true,
-    "local_sum_raw": 11.000000001227182
+    "local_sum_raw": 10.999999999722736
   }
 }

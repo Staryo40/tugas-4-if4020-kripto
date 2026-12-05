@@ -1,6 +1,6 @@
 {
   "id": "U03",
-  "recorded_at": "2026-12-04T20:55:21.674110+00:00",
+  "recorded_at": "2026-12-05T06:33:51.372007+00:00",
   "input": {
     "alice": {
       "topup": 50000,
@@ -23,9 +23,9 @@
     "cross_decrypt": "not close to alice's balance"
   },
   "actual": {
-    "alice_raw": 33199.986483644054,
-    "bob_raw": 1234.49999999792,
+    "alice_raw": 33200.00002930239,
+    "bob_raw": 1234.5000000004738,
     "bob_history": 0,
-    "cross_decrypt_raw": 8038823.766529397
+    "cross_decrypt_raw": -23251199.83767338
   }
 }

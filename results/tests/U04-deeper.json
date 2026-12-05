@@ -1,0 +1,66 @@
+{
+  "id": "U04-deeper",
+  "recorded_at": "2026-12-05T06:33:52.517217+00:00",
+  "input": {
+    "user_id": "alice",
+    "profile": "deeper",
+    "topups": [
+      "10000",
+      "250.75",
+      "0.25",
+      "5000",
+      "1234.56",
+      "99999.99"
+    ]
+  },
+  "steps": [
+    "Activate with an encrypted zero balance",
+    "Top up each amount in order and decrypt the returned balance",
+    "CheckBalance after the last top-up"
+  ],
+  "expected": {
+    "final_balance": "116485.55",
+    "tolerance": 0.25
+  },
+  "actual": {
+    "per_topup": [
+      {
+        "amount": "10000",
+        "reference": "10000",
+        "decrypted_raw": 10000.000000004206,
+        "absolute_error": 4.20550350099802e-09
+      },
+      {
+        "amount": "250.75",
+        "reference": "10250.75",
+        "decrypted_raw": 10250.750000007518,
+        "absolute_error": 7.517883204855025e-09
+      },
+      {
+        "amount": "0.25",
+        "reference": "10251.00",
+        "decrypted_raw": 10251.00000000668,
+        "absolute_error": 6.679329089820385e-09
+      },
+      {
+        "amount": "5000",
+        "reference": "15251.00",
+        "decrypted_raw": 15251.000000005373,
+        "absolute_error": 5.37329469807446e-09
+      },
+      {
+        "amount": "1234.56",
+        "reference": "16485.56",
+        "decrypted_raw": 16485.560000004407,
+        "absolute_error": 4.405592335388064e-09
+      },
+      {
+        "amount": "99999.99",
+        "reference": "116485.55",
+        "decrypted_raw": 116485.55000000639,
+        "absolute_error": 6.388290785253048e-09
+      }
+    ],
+    "final_balance_raw": 116485.55000000639
+  }
+}

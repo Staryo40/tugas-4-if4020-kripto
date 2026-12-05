@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 import math
 from typing import Iterable
 
@@ -31,6 +32,20 @@ class SecretArtifacts:
     profile_name: str
     format_version: int
     secret_key_b64: str
+
+
+@lru_cache(maxsize=None)
+def _modulus_primes(profile: CkksProfile) -> tuple[int, ...]:
+    # contexts loaded from bytes report no primes, but SEAL picks them deterministically
+    he = Pyfhel()
+    he.contextGen(
+        scheme="CKKS",
+        n=profile.poly_modulus_degree,
+        scale=profile.scale,
+        qi_sizes=list(profile.qi_sizes),
+        sec=profile.security_bits,
+    )
+    return tuple(he.get_qi())
 
 
 class CkksEngine:
@@ -145,7 +160,7 @@ class CkksEngine:
             secret_key_b64=encode_base64(self._he.to_bytes_secret_key()),
         )
 
-    def encrypt(self, values: float | Iterable[float]) -> PyCtxt:
+    def encrypt(self, values: float | Iterable[float], scale: float | None = None) -> PyCtxt:
         if isinstance(values, (int, float)):
             vector = np.asarray([float(values)], dtype=np.float64)
         else:
@@ -157,7 +172,15 @@ class CkksEngine:
                 f"CKKS vector has {vector.size} values but profile capacity is "
                 f"{self.slot_count} slots"
             )
-        return self._he.encryptFrac(vector)
+        if scale is None:
+            return self._he.encryptFrac(vector)
+        return self._he.encryptFrac(vector, scale=scale)
+
+    def encrypt_factor_for(self, values: float | Iterable[float], other: PyCtxt) -> PyCtxt:
+        """Encrypt a multiplier so `other * result`, once rescaled, lands exactly on the base scale."""
+        # the rescale divides by this prime; matching it avoids Pyfhel rounding the scale later
+        dropped_prime = _modulus_primes(self.profile)[-2 - int(other.mod_level)]
+        return self.encrypt(values, scale=self.profile.scale * dropped_prime / other.scale)
 
     def decrypt(self, ciphertext: PyCtxt) -> np.ndarray:
         if not self.has_secret_key:
@@ -195,6 +218,14 @@ class CkksEngine:
         )
         return aligned_left, aligned_right
 
+    def _match_levels(self, left: PyCtxt, right: PyCtxt) -> tuple[PyCtxt, PyCtxt]:
+        left, right = left.copy(), right.copy()
+        while left.mod_level < right.mod_level:
+            self._he.mod_switch_to_next(left)
+        while right.mod_level < left.mod_level:
+            self._he.mod_switch_to_next(right)
+        return left, right
+
     def add_aligned(self, left: PyCtxt, right: PyCtxt) -> PyCtxt:
         left_aligned, right_aligned = self.align(left, right)
         return self._he.add(left_aligned, right_aligned, in_new_ctxt=True)
@@ -204,7 +235,8 @@ class CkksEngine:
         return self._he.sub(left_aligned, right_aligned, in_new_ctxt=True)
 
     def multiply_relinearize_rescale(self, left: PyCtxt, right: PyCtxt) -> PyCtxt:
-        left_aligned, right_aligned = self.align(left, right)
+        # only levels must match for a product, scales may differ
+        left_aligned, right_aligned = self._match_levels(left, right)
         product = self._he.multiply(
             left_aligned,
             right_aligned,

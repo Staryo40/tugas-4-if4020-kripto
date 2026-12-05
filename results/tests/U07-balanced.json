@@ -1,0 +1,59 @@
+{
+  "id": "U07-balanced",
+  "recorded_at": "2026-12-05T06:33:54.470938+00:00",
+  "input": {
+    "profile": "balanced",
+    "qi_sizes": [
+      60,
+      40,
+      40,
+      60
+    ],
+    "factor": 1.5,
+    "max_attempts": 8
+  },
+  "steps": [
+    "Encrypt 1.5 on the client and move it to a public-key-only server context",
+    "Repeatedly multiply by a fresh encryption of 1.5, then relinearize and rescale",
+    "Record level, scale and decrypted value after each stage until the library refuses"
+  ],
+  "expected": {
+    "successful_multiplications": 2,
+    "then": "library refuses the next rescale"
+  },
+  "actual": {
+    "stages": [
+      {
+        "multiplications": 0,
+        "mod_level": 0,
+        "scale": 1099511627776.0,
+        "size": 2,
+        "reference": 1.5,
+        "decrypted": 1.4999999993810333
+      },
+      {
+        "multiplications": 1,
+        "mod_level": 1,
+        "scale": 1099511775231.0198,
+        "size": 2,
+        "reference": 2.25,
+        "decrypted": 2.2499999991579527,
+        "absolute_error": 8.420473207593204e-10
+      },
+      {
+        "multiplications": 2,
+        "mod_level": 2,
+        "scale": 1099512512510.613,
+        "size": 2,
+        "reference": 3.375,
+        "decrypted": 3.374999997608873,
+        "absolute_error": 2.3911268520748763e-09
+      }
+    ],
+    "failure": {
+      "at_multiplication": 3,
+      "type": "ValueError",
+      "message": "scale out of bounds"
+    }
+  }
+}

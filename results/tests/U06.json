@@ -1,0 +1,31 @@
+{
+  "id": "U06",
+  "recorded_at": "2026-12-05T06:33:54.304065+00:00",
+  "input": {
+    "user_id": "alice",
+    "profile": "balanced",
+    "topup": 5000,
+    "purchase": {
+      "product": "beras-pandan-wangi",
+      "discount": null,
+      "quantity": 1
+    }
+  },
+  "steps": [
+    "Activate and top up 5,000",
+    "Buy an item costing 82,500",
+    "CheckBalance and GetTransact"
+  ],
+  "expected": {
+    "bill": 82500,
+    "balance": -77500,
+    "client_flags_negative": true,
+    "history_length": 1
+  },
+  "actual": {
+    "bill_raw": 82500.00015691541,
+    "balance_raw": -77500.00015691566,
+    "client_flags_negative": true,
+    "history_length": 1
+  }
+}

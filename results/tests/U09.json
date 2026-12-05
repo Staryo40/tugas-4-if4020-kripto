@@ -1,0 +1,34 @@
+{
+  "id": "U09",
+  "recorded_at": "2026-12-05T06:33:55.458498+00:00",
+  "input": {
+    "profile": "balanced",
+    "unit_price": 12500.0,
+    "quantity": 2.0,
+    "percent_discount": 0.1,
+    "fixed_discount": 500.0
+  },
+  "steps": [
+    "Generate two key pairs on the client",
+    "Server context A: the owner's public key and relinearization key",
+    "Server context B: the owner's public key with the other pair's relinearization key",
+    "Evaluate the same bill in both contexts and decrypt with the owner's secret key"
+  ],
+  "expected": {
+    "reference_bill": 22000.0,
+    "correct_key": "matches the reference",
+    "wrong_key": "library rejection or a result far from the reference"
+  },
+  "actual": {
+    "correct_relin_key": {
+      "rejected": false,
+      "decrypted": 22000.00000938549,
+      "absolute_error": 9.385490557178855e-06
+    },
+    "wrong_relin_key": {
+      "rejected": false,
+      "decrypted": -22117961.57914017,
+      "absolute_error": 22139961.57914017
+    }
+  }
+}

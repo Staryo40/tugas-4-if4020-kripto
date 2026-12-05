@@ -88,15 +88,15 @@ def evaluate_bill(
     trace = OperationTrace()
     trace.record("quantity", quantity)
 
-    encrypted_price = engine.encrypt(unit_price)
-    encrypted_factor = engine.encrypt(1.0 - percent_discount)
-    encrypted_fixed = engine.encrypt(fixed_discount)
+    encrypted_price = engine.encrypt_factor_for(unit_price, quantity)
     trace.record("encrypted_price", encrypted_price)
-    trace.record("encrypted_discount_factor", encrypted_factor)
-    trace.record("encrypted_fixed_discount", encrypted_fixed)
-
     subtotal = engine.multiply_relinearize_rescale(encrypted_price, quantity)
     trace.record("subtotal_after_relinearize_rescale", subtotal)
+
+    encrypted_factor = engine.encrypt_factor_for(1.0 - percent_discount, subtotal)
+    trace.record("encrypted_discount_factor", encrypted_factor)
+    encrypted_fixed = engine.encrypt(fixed_discount)
+    trace.record("encrypted_fixed_discount", encrypted_fixed)
 
     discounted = engine.multiply_relinearize_rescale(subtotal, encrypted_factor)
     trace.record("discounted_after_relinearize_rescale", discounted)
@@ -137,19 +137,19 @@ def evaluate_bill_batch(
 
     trace = OperationTrace()
     trace.record("batch_quantities", quantities)
-    encrypted_prices = engine.encrypt(unit_prices)
-    encrypted_factors = engine.encrypt(
-        [1.0 - discount for discount in percent_discounts]
-    )
-    encrypted_fixed = engine.encrypt(fixed_discounts)
+    encrypted_prices = engine.encrypt_factor_for(unit_prices, quantities)
     trace.record("batch_encrypted_prices", encrypted_prices)
-    trace.record("batch_encrypted_discount_factors", encrypted_factors)
-    trace.record("batch_encrypted_fixed_discounts", encrypted_fixed)
-
     subtotals = engine.multiply_relinearize_rescale(
         encrypted_prices, quantities
     )
     trace.record("batch_subtotals_after_relinearize_rescale", subtotals)
+
+    encrypted_factors = engine.encrypt_factor_for(
+        [1.0 - discount for discount in percent_discounts], subtotals
+    )
+    encrypted_fixed = engine.encrypt(fixed_discounts)
+    trace.record("batch_encrypted_discount_factors", encrypted_factors)
+    trace.record("batch_encrypted_fixed_discounts", encrypted_fixed)
     discounted = engine.multiply_relinearize_rescale(
         subtotals, encrypted_factors
     )

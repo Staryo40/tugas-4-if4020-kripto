@@ -171,3 +171,22 @@ def test_simd_batch_matches_plaintext_and_separate_evaluations(
     )
     assert batch.item_count == item_count
     assert batch.trace.states[-1]["label"] == "batch_bills"
+
+
+@pytest.mark.parametrize("profile_name", ["balanced", "deeper"])
+def test_bill_lands_on_the_exact_base_scale(profile_name: str) -> None:
+    from shared.profiles import load_profile
+
+    client = CkksEngine.generate_client(load_profile(profile_name))
+    server = CkksEngine.from_public_artifacts(client.export_public_artifacts())
+    result = evaluate_transaction(
+        server,
+        _move_to_server(client, server, 2_000_000.0),
+        _move_to_server(client, server, 1.0),
+        unit_price=1_500_000.0,
+        percent_discount=0.2,
+        fixed_discount=500.0,
+    )
+    # a rounded scale would show up as an error proportional to the bill
+    assert result.bill.scale == client.profile.scale
+    assert _move_to_client(client, server, result.bill) == pytest.approx(1_199_500.0, abs=0.01)

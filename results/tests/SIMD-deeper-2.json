@@ -1,0 +1,68 @@
+{
+  "id": "SIMD-deeper-2",
+  "recorded_at": "2026-12-05T06:33:47.830534+00:00",
+  "input": {
+    "profile": "deeper",
+    "items": [
+      {
+        "product_id": "beras-pandan-wangi",
+        "discount_code": "percent-20",
+        "quantity": "1"
+      },
+      {
+        "product_id": "tempe",
+        "discount_code": "fixed-250",
+        "quantity": "3"
+      }
+    ]
+  },
+  "steps": [
+    "Encrypt every quantity into one ciphertext, one slot per item",
+    "POST /api/simd/bills once and decrypt the first item_count slots",
+    "Send each item alone with item_count 1 for comparison",
+    "Check the balance and history did not change"
+  ],
+  "expected": {
+    "references": [
+      "66000.0",
+      "25250"
+    ],
+    "tolerance": 0.25,
+    "ciphertexts_per_direction": 1
+  },
+  "actual": {
+    "slots": [
+      {
+        "product_id": "beras-pandan-wangi",
+        "discount_code": "percent-20",
+        "quantity": "1",
+        "reference": "66000.0",
+        "batch_slot": 66000.00065691964,
+        "single_request": 65999.99999697163,
+        "batch_error": 0.0006569196411874145,
+        "batch_vs_single": 0.0006599480111617595
+      },
+      {
+        "product_id": "tempe",
+        "discount_code": "fixed-250",
+        "quantity": "3",
+        "reference": "25250",
+        "batch_slot": 25249.99993692714,
+        "single_request": 25249.99990889839,
+        "batch_error": 6.307286093942821e-05,
+        "batch_vs_single": 2.802874951157719e-05
+      }
+    ],
+    "item_count": 2,
+    "quantities_ciphertext": {
+      "preview": "ONjzwjwAAACnjY1ohQAAAPJ6MXE5AAAA+yHjwhYAAAAoZ8bsqAAAAKMH9rmSAAAA4adZ8hsAAAAnS7gYuQAAAKZ1U5BrAAAA",
+      "base64_chars": 1398252,
+      "binary_bytes": 1048689
+    },
+    "bills_ciphertext": {
+      "preview": "m0OiAAAA2eAUSBsAAAA1UbYP0QAAADixQm1RAAAA9GBdTtkAAABzg56WKQAAAC0Ps6xpAAAA3KMe9lEAAADOaRBdgwAAAA==",
+      "base64_chars": 699204,
+      "binary_bytes": 524401
+    }
+  }
+}
