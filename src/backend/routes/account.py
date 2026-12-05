@@ -69,6 +69,11 @@ def create_account_blueprint(dependencies: BackendDependencies) -> Blueprint:
         except (TypeError, ValueError, RuntimeError) as exc:
             return _error(f"Invalid public artifacts or ciphertext: {exc}", 400)
 
+    @blueprint.get("/catalog")
+    def catalog():
+        # prices are public, the server already uses them as plaintext
+        return jsonify({"products": dependencies.catalog.prices()})
+
     @blueprint.get("/balance/<user_id>")
     def check_balance(user_id: str):
         try:

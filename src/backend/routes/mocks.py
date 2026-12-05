@@ -36,6 +36,9 @@ class MockKeyStore:
 
 
 class MockCatalog:
+    def prices(self) -> dict[str, float]:
+        return {"product-1": 12_500.0, "product-2": 7_000.0}
+
     def lookup(self, product_id: str, discount_code: str | None) -> CatalogEntry:
         # TODO: masih mock
         prices = {"product-1": 12_500.0, "product-2": 7_000.0}

@@ -65,12 +65,19 @@ def create_client_app(service: ClientService, server_url: str) -> Flask:
 
     @app.get("/local/info")
     def info():
+        try:
+            prices = service.api.get_catalog()["products"]
+        except ApiError:
+            prices = {}
         return jsonify(
             {
                 "server_url": server_url,
                 "accounts": service.keys.list_accounts(),
                 "profiles": sorted(path.stem for path in PROFILE_DIRECTORY.glob("*.json")),
-                "products": list(service.mapping["products"]),
+                "products": [
+                    {"id": product_id, "price": prices.get(product_id)}
+                    for product_id in service.mapping["products"]
+                ],
                 "discount_codes": list(service.mapping["discount_codes"]),
             }
         )

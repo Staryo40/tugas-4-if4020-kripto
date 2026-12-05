@@ -17,11 +17,16 @@ export interface LocalAccount {
   format_version: number;
 }
 
+export interface Product {
+  id: string;
+  price: number | null;
+}
+
 export interface Info {
   server_url: string;
   accounts: LocalAccount[];
   profiles: string[];
-  products: string[];
+  products: Product[];
   discount_codes: string[];
 }
 

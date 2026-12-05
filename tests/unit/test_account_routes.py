@@ -140,3 +140,10 @@ def test_history_lists_encrypted_transactions(empty_client, client_engine: CkksE
         )[:3]
         assert [round(value) for value in metadata] == [1, 2, 3]
     assert "22000" not in history.get_data(as_text=True)
+
+
+def test_catalog_lists_public_prices(empty_client) -> None:
+    client, _ = empty_client
+    response = client.get("/api/catalog")
+    assert response.status_code == 200
+    assert response.get_json() == {"products": {"product-1": 12_500.0, "product-2": 7_000.0}}

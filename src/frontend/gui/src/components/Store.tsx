@@ -6,8 +6,9 @@ import {
   type SentRequest,
   type TopupResult,
   type TransactResult,
+  type Product,
 } from "../api";
-import { discountLabel, formatMoney } from "../format";
+import { discountLabel, formatMoney, productLabel, productName } from "../format";
 import { useAction } from "../useAction";
 import { Ciphertext } from "./Ciphertext";
 import { Readout } from "./Readout";
@@ -15,7 +16,7 @@ import { Readout } from "./Readout";
 interface StoreProps {
   userId: string;
   balance: Money;
-  products: string[];
+  products: Product[];
   discountCodes: string[];
   history: HistoryItem[] | null;
   historyError: string | null;
@@ -78,7 +79,7 @@ export function Store(props: StoreProps) {
 }
 
 function PurchaseForm({ userId, products, discountCodes, onBalance, onRequest, onRefreshHistory }: StoreProps) {
-  const [product, setProduct] = useState(products[0] ?? "");
+  const [product, setProduct] = useState(products[0]?.id ?? "");
   const [discount, setDiscount] = useState("none");
   const [quantity, setQuantity] = useState("1");
   const [result, setResult] = useState<TransactResult | null>(null);
@@ -108,11 +109,11 @@ function PurchaseForm({ userId, products, discountCodes, onBalance, onRequest, o
         key and computes the bill on ciphertext.
       </p>
       <form className="form form-row" onSubmit={submit}>
-        <label className="field">
+        <label className="field field-wide">
           <span>Product</span>
           <select value={product} onChange={(e) => setProduct(e.target.value)}>
-            {products.map((id) => (
-              <option key={id} value={id}>{id}</option>
+            {products.map((item) => (
+              <option key={item.id} value={item.id}>{productLabel(item)}</option>
             ))}
           </select>
         </label>
@@ -246,7 +247,7 @@ function HistoryTable({
                 <tr key={item.transaction_id}>
                   <td><code title={item.transaction_id}>{item.transaction_id.slice(0, 8)}</code></td>
                   <td>
-                    {item.product_id}
+                    <span title={item.product_id}>{productName(item.product_id)}</span>
                     {!item.ids_reliable && (
                       <span
                         className="uncertain"

@@ -22,6 +22,9 @@ class FileCatalog:
         self._prices = data["products"]
         self._discounts = data["discounts"]
 
+    def prices(self) -> dict[str, float]:
+        return dict(self._prices)
+
     def lookup(self, product_id: str, discount_code: str | None) -> CatalogEntry:
         try:
             price = self._prices[product_id]

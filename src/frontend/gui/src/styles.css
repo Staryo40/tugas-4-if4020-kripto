@@ -186,6 +186,10 @@ summary:focus-visible,
   flex: 0 1 110px;
 }
 
+.form-row .field-wide {
+  flex: 1 1 100%;
+}
+
 .field {
   display: flex;
   flex-direction: column;

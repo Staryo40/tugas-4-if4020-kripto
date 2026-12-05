@@ -30,6 +30,8 @@ class KeyStore(Protocol):
 
 
 class Catalog(Protocol):
+    def prices(self) -> dict[str, float]: ...
+
     def lookup(self, product_id: str, discount_code: str | None) -> CatalogEntry: ...
 
 

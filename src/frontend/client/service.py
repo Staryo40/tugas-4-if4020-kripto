@@ -164,6 +164,42 @@ class ClientService:
             "request": _redact(payload),
         }
 
+    def simd_bills(self, user_id: str, items: list[dict]) -> dict:
+        """Quote several bills at once, one slot per item, without touching the balance."""
+        if not items:
+            raise ClientInputError("At least one item is required")
+        quantities = []
+        open_items = []
+        for item in items:
+            product_id = item.get("product_id")
+            discount_key = item.get("discount_code") or "none"
+            if product_id not in self.mapping["products"]:
+                raise ClientInputError(f"Unknown product '{product_id}'")
+            if discount_key not in self.mapping["discount_codes"]:
+                raise ClientInputError(f"Unknown discount code '{item.get('discount_code')}'")
+            quantities.append(_positive_number(item.get("quantity"), "quantity"))
+            open_items.append({
+                "product_id": product_id,
+                "discount_code": None if discount_key == "none" else discount_key,
+            })
+        engine = self.keys.load(user_id)
+        payload = {
+            "user_id": user_id,
+            "item_count": len(items),
+            "items": open_items,
+            "quantities_ct_b64": engine.serialize_ciphertext(engine.encrypt(quantities)),
+        }
+        response = self.api.simd_bills(payload)
+        bills = self._decrypt(engine, response["bills_ct_b64"], slots=response["item_count"])
+        return {
+            "user_id": user_id,
+            "item_count": response["item_count"],
+            "bills": bills,
+            "quantities_ciphertext": _ciphertext_info(payload["quantities_ct_b64"]),
+            "bills_ciphertext": _ciphertext_info(response["bills_ct_b64"]),
+            "request": _redact(payload),
+        }
+
     def history(self, user_id: str) -> dict:
         engine = self.keys.load(user_id)
         response = self.api.get_transactions(user_id)

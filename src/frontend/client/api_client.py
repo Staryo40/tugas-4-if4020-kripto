@@ -66,5 +66,11 @@ class ApiClient:
     def transact(self, payload: dict) -> dict:
         return self._call("POST", "/api/transact", payload)
 
+    def simd_bills(self, payload: dict) -> dict:
+        return self._call("POST", "/api/simd/bills", payload)
+
+    def get_catalog(self) -> dict:
+        return self._call("GET", "/api/catalog")
+
     def get_transactions(self, user_id: str) -> dict:
         return self._call("GET", f"/api/transactions/{urllib.parse.quote(user_id)}")
